@@ -1,0 +1,194 @@
+<%- include('partials/header') %>
+
+<main>
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-bg-pattern"></div>
+    <div class="container">
+      <div class="row align-items-center min-vh-80">
+        <div class="col-lg-6 hero-content">
+          <div class="hero-badge mb-3">
+            <span class="pulse-dot"></span>
+            <span data-i18n="hero.badge">AI-Powered · Available in Hindi & Marathi</span>
+          </div>
+          <h1 class="hero-title" data-i18n="hero.title">
+            Transforming<br>Agriculture<br><span class="gradient-text">with AI</span>
+          </h1>
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            Smart crop recommendations, real-time weather insights, and market price intelligence — built for Indian farmers.
+          </p>
+
+          <div class="hero-voice-bar mb-4" id="voiceBar">
+            <i class="bi bi-mic-fill voice-icon"></i>
+            <span class="voice-placeholder" data-i18n="hero.voicePlaceholder">Click mic or ask: "Which crop for black soil in kharif?"</span>
+            <button class="btn-voice" onclick="startVoice()" id="voiceBtn" title="Voice Input">
+              <i class="bi bi-mic"></i>
+            </button>
+          </div>
+
+          <div class="d-flex flex-wrap gap-3">
+            <a href="/crop" class="btn btn-km-primary btn-lg">
+              <i class="bi bi-flower1"></i>
+              <span data-i18n="nav.predict">Predict My Crop</span>
+            </a>
+            <a href="/dashboard" class="btn btn-km-outline btn-lg">
+              <i class="bi bi-speedometer2"></i>
+              <span data-i18n="nav.dashboard">My Dashboard</span>
+            </a>
+          </div>
+
+          <div class="hero-stats mt-5">
+            <div class="stat-item">
+              <span class="stat-num">8+</span>
+              <span class="stat-label">Crops</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num">28</span>
+              <span class="stat-label">States</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num">3</span>
+              <span class="stat-label">Languages</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-num">AI</span>
+              <span class="stat-label">Powered</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 d-none d-lg-flex hero-right">
+          <div class="hero-card-stack">
+            <div class="floating-card card-weather">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span>☀️</span><strong>Pune Today</strong>
+              </div>
+              <div class="d-flex align-items-end gap-2">
+                <span class="weather-temp">28°C</span>
+                <span class="text-success small">Good for sowing</span>
+              </div>
+              <div class="mt-2 small text-muted">Humidity 72% · Wind 14 km/h</div>
+            </div>
+            <div class="floating-card card-crop">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="crop-emoji">🌾</span>
+                <div>
+                  <div class="fw-600">Rice Recommended</div>
+                  <div class="small text-muted">pH 6.5 · Loamy · Kharif</div>
+                </div>
+              </div>
+              <div class="confidence-bar">
+                <div class="confidence-fill" style="width: 87%"></div>
+              </div>
+              <div class="d-flex justify-content-between small mt-1">
+                <span>Confidence</span><strong>87%</strong>
+              </div>
+            </div>
+            <div class="floating-card card-market">
+              <div class="small text-muted mb-1">Market Price</div>
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-600">Cotton</span>
+                <span class="price-badge">₹6,900/q</span>
+              </div>
+              <div class="small text-success mt-1"><i class="bi bi-arrow-up"></i> +5.1% this month</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section class="features-section">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-tag">Everything You Need</span>
+        <h2 class="section-title">Built for <span class="gradient-text">Indian Farmers</span></h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <a href="/crop" class="feature-card">
+            <div class="feature-icon">🌱</div>
+            <h3 class="feature-title" data-i18n="feature.crop.title">AI Crop Predictor</h3>
+            <p class="feature-desc" data-i18n="feature.crop.desc">Enter soil data to get science-backed crop recommendations with confidence scores and profit estimates.</p>
+            <span class="feature-link">Predict Now <i class="bi bi-arrow-right"></i></span>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a href="/weather" class="feature-card">
+            <div class="feature-icon">🌦️</div>
+            <h3 class="feature-title">Weather Intelligence</h3>
+            <p class="feature-desc">Real-time weather with farming advisories. Know when to irrigate, spray, or harvest based on local conditions.</p>
+            <span class="feature-link">Check Weather <i class="bi bi-arrow-right"></i></span>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a href="/market" class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3 class="feature-title">Market Prices</h3>
+            <p class="feature-desc">Track MSP and mandi prices with 7-month trend charts. Sell at the right time to maximize profit.</p>
+            <span class="feature-link">View Prices <i class="bi bi-arrow-right"></i></span>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <a href="/community" class="feature-card">
+            <div class="feature-icon">👥</div>
+            <h3 class="feature-title">Kisan Community</h3>
+            <p class="feature-desc">Connect with farmers across India. Share tips, ask questions, and learn from experienced growers.</p>
+            <span class="feature-link">Join Now <i class="bi bi-arrow-right"></i></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Prices Ticker -->
+  <section class="prices-ticker-section">
+    <div class="container">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="ticker-live"><span class="pulse-dot"></span>LIVE MSP</span>
+        <span class="text-muted small">Today's Mandi Prices</span>
+      </div>
+      <div class="prices-grid">
+        <% prices.forEach(p => { %>
+        <div class="price-chip">
+          <span class="price-crop"><a href="/market?crop=<%= p.key %>"><%= p.name %></a></span>
+          <span class="price-val">₹<%= p.price.toLocaleString('en-IN') %></span>
+          <span class="price-trend <%= p.trendDir === 'up' ? 'up' : 'down' %>">
+            <i class="bi bi-arrow-<%= p.trendDir %>"></i><%= p.trend %>
+          </span>
+        </div>
+        <% }) %>
+        <a href="/market" class="price-chip price-chip-more">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Predict CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <div class="row align-items-center">
+          <div class="col-lg-7">
+            <h2 class="cta-title">Ready to grow smarter? 🚀</h2>
+            <p class="cta-sub">Enter your soil data and get a personalized crop plan with irrigation schedule and profit estimate in seconds.</p>
+          </div>
+          <div class="col-lg-5 text-lg-end mt-3 mt-lg-0">
+            <a href="/crop" class="btn btn-km-primary btn-lg me-2">
+              <i class="bi bi-flower1"></i> Start Prediction
+            </a>
+            <a href="/weather" class="btn btn-km-outline btn-lg">
+              <i class="bi bi-cloud-sun"></i> Check Weather
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

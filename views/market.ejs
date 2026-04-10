@@ -1,0 +1,123 @@
+<%- include('partials/header') %>
+
+<main class="page-main">
+  <div class="container py-5">
+    <div class="page-header mb-4">
+      <span class="section-tag">Mandi Prices</span>
+      <h1 class="page-title">📈 Market <span class="gradient-text">Intelligence</span></h1>
+      <p class="page-subtitle">Track crop prices, predict trends, and sell at the right time.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Price Cards -->
+      <div class="col-lg-4">
+        <div class="km-card mb-0">
+          <div class="card-section-header"><i class="bi bi-list-ul"></i> All Crop Prices</div>
+          <div class="crop-price-list">
+            <% prices.forEach(p => { %>
+            <a href="/market?crop=<%= p.key %>" class="crop-price-item <%= selected === p.key ? 'active' : '' %>">
+              <div class="d-flex align-items-center gap-2">
+                <span class="fw-600"><%= p.name %></span>
+                <span class="demand-badge demand-<%= p.demand.toLowerCase().replace(' ','') %>"><%= p.demand %></span>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="fw-600">₹<%= p.price.toLocaleString('en-IN') %></span>
+                <span class="trend-sm <%= p.trendDir %>">
+                  <i class="bi bi-arrow-<%= p.trendDir %>"></i><%= p.trend %>
+                </span>
+              </div>
+            </a>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail -->
+      <div class="col-lg-8">
+        <% if (detail) { %>
+        <div class="km-card mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div>
+              <h2 class="mb-1 text-capitalize"><%= selected %> Price Analysis</h2>
+              <div class="d-flex gap-3 align-items-center">
+                <span class="price-hero">₹<%= detail.currentPrice.toLocaleString('en-IN') %> <small class="fs-6 fw-normal text-muted"><%= detail.unit %></small></span>
+                <span class="trend-lg <%= detail.trendDir %>">
+                  <i class="bi bi-arrow-<%= detail.trendDir %>"></i> <%= detail.trend %>
+                </span>
+              </div>
+            </div>
+            <div class="text-end">
+              <div class="small text-muted">Best Time to Sell</div>
+              <div class="fw-600 text-warning"><%= detail.bestTimeToSell %></div>
+              <div class="small text-muted mt-1">Demand: <span class="text-success"><%= detail.demandLevel %></span></div>
+            </div>
+          </div>
+
+          <canvas id="priceChart" height="180"></canvas>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="km-card">
+              <div class="card-section-header"><i class="bi bi-geo-alt"></i> Major Markets</div>
+              <ul class="market-list">
+                <% detail.majorMarkets.forEach(m => { %>
+                <li><i class="bi bi-building me-2 text-warning"></i><%= m %> Mandi</li>
+                <% }) %>
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="km-card">
+              <div class="card-section-header"><i class="bi bi-lightbulb"></i> Selling Strategy</div>
+              <ul class="rec-list">
+                <li><i class="bi bi-calendar-check text-success me-2"></i>Best month: <strong><%= detail.bestTimeToSell %></strong></li>
+                <li><i class="bi bi-graph-up text-warning me-2"></i>Current trend: <strong class="<%= detail.trendDir === 'up' ? 'text-success' : 'text-danger' %>"><%= detail.trend %></strong></li>
+                <li><i class="bi bi-people text-info me-2"></i>Demand level: <strong><%= detail.demandLevel %></strong></li>
+                <% if (detail.trendDir === 'up') { %>
+                <li><i class="bi bi-check-circle text-success me-2"></i>💡 Prices rising — consider holding stock</li>
+                <% } else { %>
+                <li><i class="bi bi-exclamation-circle text-warning me-2"></i>💡 Prices dropping — consider selling soon</li>
+                <% } %>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          new Chart(document.getElementById('priceChart'), {
+            type: 'line',
+            data: {
+              labels: <%- JSON.stringify(detail.months) %>,
+              datasets: [{
+                label: 'Price (₹/quintal)',
+                data: <%- JSON.stringify(detail.forecast) %>,
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245,158,11,0.15)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 5,
+                pointBackgroundColor: '#f59e0b',
+              }]
+            },
+            options: {
+              plugins: { legend: { display: false } },
+              scales: {
+                y: {
+                  ticks: { color: '#9ca3af', callback: v => '₹' + v.toLocaleString('en-IN') },
+                  grid: { color: 'rgba(255,255,255,0.05)' }
+                },
+                x: { ticks: { color: '#9ca3af' }, grid: { display: false } }
+              }
+            }
+          });
+        });
+        </script>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,105 @@
+<%- include('partials/header') %>
+
+<main class="page-main">
+  <div class="container py-5">
+    <div class="page-header mb-4">
+      <span class="section-tag">Kisan Network</span>
+      <h1 class="page-title">👥 Kisan <span class="gradient-text">Community</span></h1>
+      <p class="page-subtitle">Learn from farmers across India. Share tips, ask questions, grow together.</p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Post Form -->
+      <div class="col-lg-4">
+        <div class="km-card sticky-top" style="top: 80px;">
+          <div class="card-section-header"><i class="bi bi-pencil-square"></i> Share with Community</div>
+          <form action="/community/post" method="POST">
+            <div class="mb-3">
+              <label class="form-label">Your Name</label>
+              <input type="text" class="form-control km-input" name="author" placeholder="e.g. Raju Patil" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Your State</label>
+              <select class="form-select km-input" name="state">
+                <option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option>
+                <option>Madhya Pradesh</option><option>Rajasthan</option><option>Gujarat</option>
+                <option>Bihar</option><option>Karnataka</option><option>Andhra Pradesh</option>
+                <option>Telangana</option><option>Tamil Nadu</option><option>Haryana</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label class="form-label">Your Tip / Question</label>
+              <textarea class="form-control km-input" name="content" rows="5" placeholder="Share a farming tip, success story, or ask the community..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-km-primary w-100">
+              <i class="bi bi-send"></i> Post to Community
+            </button>
+          </form>
+
+          <hr style="border-color:rgba(255,255,255,0.1)" class="my-4" />
+          <div class="community-tips">
+            <div class="small fw-600 mb-2 text-muted">📌 Community Guidelines</div>
+            <ul class="small text-muted mb-0">
+              <li>Share real experiences from your farm</li>
+              <li>Ask specific questions about crops/soil</li>
+              <li>Respect all farmers regardless of crop size</li>
+              <li>No commercial promotion</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Posts Feed -->
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <span class="text-muted small"><%= posts.length %> posts from farmers across India</span>
+          <span class="live-badge"><span class="pulse-dot"></span> Live Feed</span>
+        </div>
+
+        <% posts.forEach(post => { %>
+        <div class="community-post-card mb-4">
+          <div class="d-flex align-items-start gap-3">
+            <div class="post-avatar">
+              <%= post.author.charAt(0).toUpperCase() %>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <strong><%= post.author %></strong>
+                <span class="post-state-badge"><i class="bi bi-geo-alt"></i> <%= post.state %></span>
+                <span class="ms-auto text-muted small"><%= new Date(post.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %></span>
+              </div>
+              <p class="post-content mb-3"><%= post.content %></p>
+              <div class="d-flex align-items-center gap-3">
+                <button class="btn-like" onclick="likePost(<%= post.id %>, this)">
+                  <i class="bi bi-hand-thumbs-up"></i>
+                  <span class="like-count"><%= post.likes %></span> Helpful
+                </button>
+                <span class="text-muted small">· Share your experience too ↑</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+async function likePost(id, btn) {
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/community/like/${id}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      const countEl = btn.querySelector('.like-count');
+      countEl.textContent = parseInt(countEl.textContent) + 1;
+      btn.classList.add('liked');
+    }
+  } catch(e) {
+    btn.disabled = false;
+  }
+}
+</script>
+
+<%- include('partials/footer') %>

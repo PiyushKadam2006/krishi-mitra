@@ -1,0 +1,324 @@
+<%- include('partials/header') %>
+
+<main class="page-main">
+  <div class="container py-5">
+    <div class="page-header mb-5">
+      <span class="section-tag">AI Engine</span>
+      <h1 class="page-title">🌱 Crop <span class="gradient-text">Predictor</span></h1>
+      <p class="page-subtitle">Enter your soil parameters and get science-backed crop recommendations with profit estimates.</p>
+    </div>
+
+    <% if (error) { %>
+    <div class="alert alert-danger mb-4"><i class="bi bi-exclamation-triangle me-2"></i><%= error %></div>
+    <% } %>
+
+    <div class="row g-5">
+      <!-- Form -->
+      <div class="col-lg-5">
+        <div class="km-card form-card">
+          <div class="card-section-header">
+            <i class="bi bi-sliders"></i> Soil & Farm Parameters
+            <button class="btn-voice-sm ms-auto" onclick="startVoice()" title="Voice Input">
+              <i class="bi bi-mic"></i> Voice
+            </button>
+          </div>
+
+          <form action="/crop/predict" method="POST" id="cropForm">
+            <div class="mb-3">
+              <label class="form-label">Your Name</label>
+              <input type="text" class="form-control km-input" name="farmerName" placeholder="e.g. Raju Patil" value="<%= locals.inputs ? inputs.farmerName : '' %>" />
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label">Soil pH <span class="hint">(4–9)</span></label>
+                <input type="number" class="form-control km-input" name="ph" min="4" max="9" step="0.1" placeholder="6.5" value="<%= locals.inputs ? inputs.ph : '' %>" required />
+              </div>
+              <div class="col-6">
+                <label class="form-label">Land Size (Ha)</label>
+                <input type="number" class="form-control km-input" name="landSize" min="0.1" step="0.1" placeholder="1.0" value="<%= locals.inputs ? inputs.landSize : '' %>" />
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-4">
+                <label class="form-label">Nitrogen (N)</label>
+                <input type="number" class="form-control km-input" name="nitrogen" min="0" max="300" placeholder="80" value="<%= locals.inputs ? inputs.nitrogen : '' %>" />
+                <small class="text-muted">kg/ha</small>
+              </div>
+              <div class="col-4">
+                <label class="form-label">Phosphorus (P)</label>
+                <input type="number" class="form-control km-input" name="phosphorus" min="0" max="200" placeholder="30" value="<%= locals.inputs ? inputs.phosphorus : '' %>" />
+                <small class="text-muted">kg/ha</small>
+              </div>
+              <div class="col-4">
+                <label class="form-label">Potassium (K)</label>
+                <input type="number" class="form-control km-input" name="potassium" min="0" max="500" placeholder="150" value="<%= locals.inputs ? inputs.potassium : '' %>" />
+                <small class="text-muted">kg/ha</small>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Soil Moisture</label>
+              <select class="form-select km-input" name="moisture">
+                <option value="very_high" <%= locals.inputs && inputs.moisture === 'very_high' ? 'selected' : '' %>>Very High (waterlogged)</option>
+                <option value="high" <%= locals.inputs && inputs.moisture === 'high' ? 'selected' : '' %>>High (wet)</option>
+                <option value="medium" <%= !locals.inputs || inputs.moisture === 'medium' ? 'selected' : '' %>>Medium (moist)</option>
+                <option value="low" <%= locals.inputs && inputs.moisture === 'low' ? 'selected' : '' %>>Low (dry)</option>
+              </select>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label">Season</label>
+                <select class="form-select km-input" name="season">
+                  <option value="kharif" <%= !locals.inputs || inputs.season === 'kharif' ? 'selected' : '' %>>Kharif (Jun–Oct)</option>
+                  <option value="rabi" <%= locals.inputs && inputs.season === 'rabi' ? 'selected' : '' %>>Rabi (Nov–Mar)</option>
+                  <option value="zaid" <%= locals.inputs && inputs.season === 'zaid' ? 'selected' : '' %>>Zaid (Mar–Jun)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Soil Type</label>
+                <select class="form-select km-input" name="soilType">
+                  <option value="loamy">Loamy</option>
+                  <option value="black">Black (Regur)</option>
+                  <option value="red">Red Laterite</option>
+                  <option value="clay">Clay</option>
+                  <option value="sandy_loam">Sandy Loam</option>
+                  <option value="alluvial">Alluvial</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label">State</label>
+              <select class="form-select km-input" name="state">
+                <option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option>
+                <option>Madhya Pradesh</option><option>Rajasthan</option><option>Gujarat</option>
+                <option>Bihar</option><option>Karnataka</option><option>Andhra Pradesh</option>
+                <option>Telangana</option><option>Tamil Nadu</option><option>Haryana</option>
+                <option>West Bengal</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-km-primary w-100 btn-lg" id="submitBtn">
+              <i class="bi bi-cpu"></i> Predict Best Crop
+            </button>
+            <button type="button" class="btn btn-outline-secondary w-100 mt-2" onclick="fillDemo()">
+              <i class="bi bi-lightning"></i> Fill Demo Data
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="col-lg-7">
+        <% if (result) { %>
+        <div class="results-area" id="results">
+
+          <!-- Top Recommendation -->
+          <div class="km-card result-hero-card mb-4">
+            <div class="d-flex align-items-start gap-3">
+              <span class="result-emoji"><%= result.recommended.emoji %></span>
+              <div class="flex-grow-1">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <h2 class="result-crop-name mb-0"><%= result.recommended.name %></h2>
+                  <span class="badge-lang"><%= result.recommended.nameHi %></span>
+                  <span class="badge-lang"><%= result.recommended.nameMr %></span>
+                </div>
+                <p class="text-muted mb-2"><%= result.recommended.avgYield %> · <%= result.recommended.duration %></p>
+                <div class="confidence-bar-lg">
+                  <div class="confidence-fill-lg" style="width:<%= result.recommended.confidence %>%"></div>
+                </div>
+                <div class="d-flex justify-content-between small mt-1">
+                  <span>AI Confidence</span>
+                  <strong class="text-success"><%= result.recommended.confidence %>%</strong>
+                </div>
+              </div>
+            </div>
+
+            <% if (result.recommended.warnings && result.recommended.warnings.length > 0) { %>
+            <div class="alert alert-warning mt-3 mb-0 small">
+              <i class="bi bi-exclamation-triangle me-1"></i>
+              <% result.recommended.warnings.forEach(w => { %><%= w %>. <% }) %>
+            </div>
+            <% } %>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">💧</div>
+                <div class="stat-val small"><%= result.recommended.waterNeeded %></div>
+                <div class="stat-lbl">Water Need</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-val small"><%= result.recommended.duration %></div>
+                <div class="stat-lbl">Duration</div>
+              </div>
+            </div>
+            <% if (result.marketInfo) { %>
+            <div class="col-6 col-md-3">
+              <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-val">₹<%= result.marketInfo.currentPrice.toLocaleString('en-IN') %></div>
+                <div class="stat-lbl">Market Price/q</div>
+              </div>
+            </div>
+            <% } %>
+            <div class="col-6 col-md-3">
+              <div class="stat-card" style="background: linear-gradient(135deg,var(--km-green-light),transparent)">
+                <div class="stat-icon">🌡️</div>
+                <div class="stat-val"><%= result.soilHealth.score %>/100</div>
+                <div class="stat-lbl">Soil Health</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profit Estimate -->
+          <% if (result.profit) { %>
+          <div class="km-card mb-4">
+            <div class="card-section-header"><i class="bi bi-cash-coin"></i> Profit Estimate</div>
+            <div class="row g-3">
+              <div class="col-4 text-center">
+                <div class="profit-num text-success">₹<%= (result.profit.revenue/1000).toFixed(1) %>K</div>
+                <div class="profit-lbl">Expected Revenue</div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="profit-num text-danger">₹<%= (result.profit.cost/1000).toFixed(1) %>K</div>
+                <div class="profit-lbl">Est. Cost</div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="profit-num text-warning">₹<%= (result.profit.net/1000).toFixed(1) %>K</div>
+                <div class="profit-lbl">Net Profit · <span class="text-success"><%= result.profit.roi %>% ROI</span></div>
+              </div>
+            </div>
+            <canvas id="profitChart" height="80"></canvas>
+          </div>
+          <% } %>
+
+          <!-- Soil Health -->
+          <div class="km-card mb-4">
+            <div class="card-section-header"><i class="bi bi-layers"></i> Soil Health Analysis</div>
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="health-circle" style="--health-color:<%= result.soilHealth.color %>">
+                <span><%= result.soilHealth.score %></span>
+              </div>
+              <div>
+                <div class="fw-600 fs-5"><%= result.soilHealth.label %></div>
+                <div class="text-muted small">Based on NPK, pH, and moisture</div>
+              </div>
+            </div>
+            <ul class="rec-list">
+              <% result.soilHealth.recommendations.forEach(r => { %>
+              <li><i class="bi bi-check2-circle text-success me-2"></i><%= r %></li>
+              <% }) %>
+            </ul>
+          </div>
+
+          <!-- Irrigation Schedule -->
+          <div class="km-card mb-4">
+            <div class="card-section-header"><i class="bi bi-droplet-fill"></i> Irrigation Schedule</div>
+            <ul class="schedule-list">
+              <% result.irrigationSchedule.forEach((s, i) => { %>
+              <li class="schedule-item">
+                <span class="schedule-num"><%= i+1 %></span>
+                <span><%= s %></span>
+              </li>
+              <% }) %>
+            </ul>
+          </div>
+
+          <!-- Expert Tips -->
+          <div class="km-card mb-4">
+            <div class="card-section-header"><i class="bi bi-lightbulb"></i> Expert Tips</div>
+            <ul class="rec-list">
+              <% result.recommended.tips.forEach(t => { %>
+              <li><i class="bi bi-arrow-right-circle text-warning me-2"></i><%= t %></li>
+              <% }) %>
+            </ul>
+          </div>
+
+          <!-- Alternatives -->
+          <div class="km-card">
+            <div class="card-section-header"><i class="bi bi-grid"></i> Alternative Crops</div>
+            <div class="row g-3">
+              <% result.alternatives.forEach(alt => { %>
+              <div class="col-6">
+                <div class="alt-crop-card">
+                  <span class="alt-emoji"><%= alt.emoji %></span>
+                  <div>
+                    <div class="fw-600"><%= alt.name %></div>
+                    <div class="small text-muted"><%= alt.avgYield %></div>
+                    <div class="alt-confidence"><%= alt.confidence %>% match</div>
+                  </div>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+
+        </div>
+        <% } else { %>
+        <div class="empty-state">
+          <div class="empty-emoji">🌾</div>
+          <h3>Fill the form to get your crop recommendation</h3>
+          <p class="text-muted">Our AI engine analyses pH, NPK, moisture, season & soil type to suggest the best crop for your farm.</p>
+          <div class="empty-features">
+            <span>✅ Confidence Score</span>
+            <span>✅ Profit Estimate</span>
+            <span>✅ Soil Health</span>
+            <span>✅ Irrigation Plan</span>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function fillDemo() {
+  document.querySelector('[name=farmerName]').value = 'Demo Kisan';
+  document.querySelector('[name=ph]').value = '6.5';
+  document.querySelector('[name=nitrogen]').value = '90';
+  document.querySelector('[name=phosphorus]').value = '35';
+  document.querySelector('[name=potassium]').value = '180';
+  document.querySelector('[name=landSize]').value = '2';
+}
+
+<% if (result && result.profit) { %>
+document.addEventListener('DOMContentLoaded', () => {
+  new Chart(document.getElementById('profitChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Revenue', 'Cost', 'Net Profit'],
+      datasets: [{
+        data: [<%= result.profit.revenue %>, <%= result.profit.cost %>, <%= result.profit.net %>],
+        backgroundColor: ['rgba(34,197,94,0.3)', 'rgba(239,68,68,0.3)', 'rgba(234,179,8,0.4)'],
+        borderColor: ['#22c55e', '#ef4444', '#eab308'],
+        borderWidth: 2,
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: v => '₹' + (v/1000).toFixed(0) + 'K' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+});
+<% } %>
+
+document.getElementById('cropForm').addEventListener('submit', function() {
+  document.getElementById('submitBtn').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analysing...';
+});
+</script>
+
+<%- include('partials/footer') %>

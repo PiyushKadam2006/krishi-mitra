@@ -1,0 +1,158 @@
+<%- include('partials/header') %>
+
+<main class="page-main">
+  <div class="container py-5">
+    <div class="page-header mb-4">
+      <span class="section-tag">Your Farm</span>
+      <h1 class="page-title">📊 Farmer <span class="gradient-text">Dashboard</span></h1>
+      <p class="page-subtitle">Track your crop predictions, soil history, and productivity insights.</p>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row g-3 mb-5">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">🔬</div>
+          <div class="stat-val"><%= stats.total || 0 %></div>
+          <div class="stat-lbl">Total Predictions</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val"><%= stats.avgConfidence ? Math.round(stats.avgConfidence) : '--' %>%</div>
+          <div class="stat-lbl">Avg Confidence</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-val"><%= stats.maxConfidence || '--' %>%</div>
+          <div class="stat-lbl">Best Confidence</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon">🌾</div>
+          <div class="stat-val"><%= cropFreq.length || 0 %></div>
+          <div class="stat-lbl">Crops Analysed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Crop Distribution Chart -->
+      <div class="col-lg-4">
+        <div class="km-card h-100">
+          <div class="card-section-header"><i class="bi bi-pie-chart"></i> Top Recommended Crops</div>
+          <% if (cropFreq.length > 0) { %>
+          <canvas id="cropDistChart" height="220"></canvas>
+          <ul class="crop-legend mt-3">
+            <% cropFreq.forEach((c, i) => { %>
+            <li><span class="legend-dot" style="background:hsl(<%= i * 55 %>, 70%, 55%)"></span><%= c.recommended_crop %> (<%= c.count %>)</li>
+            <% }) %>
+          </ul>
+          <% } else { %>
+          <div class="empty-mini">No predictions yet. <a href="/crop">Make your first prediction →</a></div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Recent Predictions Table -->
+      <div class="col-lg-8">
+        <div class="km-card">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="card-section-header mb-0"><i class="bi bi-clock-history"></i> Recent Predictions</div>
+            <a href="/crop" class="btn btn-sm btn-km-primary"><i class="bi bi-plus"></i> New</a>
+          </div>
+          <% if (predictions.length > 0) { %>
+          <div class="table-responsive">
+            <table class="table km-table">
+              <thead>
+                <tr>
+                  <th>Farmer</th>
+                  <th>Recommended Crop</th>
+                  <th>Season</th>
+                  <th>Soil pH</th>
+                  <th>Confidence</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% predictions.forEach(p => { %>
+                <tr>
+                  <td><%= p.farmer_name || 'N/A' %></td>
+                  <td><strong><%= p.recommended_crop %></strong></td>
+                  <td><span class="season-tag season-<%= p.season %>"><%= p.season || 'kharif' %></span></td>
+                  <td><%= p.ph %></td>
+                  <td>
+                    <div class="mini-bar">
+                      <div class="mini-fill" style="width:<%= p.confidence %>%"></div>
+                      <span><%= p.confidence %>%</span>
+                    </div>
+                  </td>
+                  <td class="text-muted small"><%= new Date(p.created_at).toLocaleDateString('en-IN') %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } else { %>
+          <div class="empty-mini">No predictions yet. <a href="/crop">Start your first analysis →</a></div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row g-3 mt-2">
+      <div class="col-12"><h5 class="text-muted mb-3">Quick Actions</h5></div>
+      <div class="col-6 col-md-3">
+        <a href="/crop" class="quick-action-card">
+          <span>🌱</span><span>Predict Crop</span>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="/weather" class="quick-action-card">
+          <span>🌦️</span><span>Check Weather</span>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="/market" class="quick-action-card">
+          <span>📈</span><span>Market Prices</span>
+        </a>
+      </div>
+      <div class="col-6 col-md-3">
+        <a href="/community" class="quick-action-card">
+          <span>👥</span><span>Community</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+<% if (cropFreq.length > 0) { %>
+document.addEventListener('DOMContentLoaded', () => {
+  const colors = <%- JSON.stringify(cropFreq.map((_, i) => `hsl(${i * 55}, 70%, 55%)`)) %>;
+  new Chart(document.getElementById('cropDistChart'), {
+    type: 'doughnut',
+    data: {
+      labels: <%- JSON.stringify(cropFreq.map(c => c.recommended_crop)) %>,
+      datasets: [{
+        data: <%- JSON.stringify(cropFreq.map(c => c.count)) %>,
+        backgroundColor: colors,
+        borderWidth: 0,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      cutout: '65%',
+      plugins: { legend: { display: false } }
+    }
+  });
+});
+<% } %>
+</script>
+
+<%- include('partials/footer') %>

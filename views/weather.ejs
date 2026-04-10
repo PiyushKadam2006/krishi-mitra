@@ -1,0 +1,169 @@
+<%- include('partials/header') %>
+
+<main class="page-main">
+  <div class="container py-5">
+    <div class="page-header mb-4">
+      <span class="section-tag">Live Data</span>
+      <h1 class="page-title">🌦️ Weather <span class="gradient-text">Intelligence</span></h1>
+      <p class="page-subtitle">Real-time weather with smart farming advisories for your location.</p>
+    </div>
+
+    <!-- City Selector -->
+    <div class="km-card mb-4">
+      <form method="GET" action="/weather" class="d-flex flex-wrap gap-3 align-items-end">
+        <div class="flex-grow-1">
+          <label class="form-label">Select Your District/City</label>
+          <select class="form-select km-input" name="city" onchange="this.form.submit()">
+            <% cities.forEach(c => { %>
+            <option value="<%= c.name %>" <%= selectedCity === c.name ? 'selected' : '' %>><%= c.name %>, <%= c.state %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-km-primary"><i class="bi bi-search"></i> Update</button>
+      </form>
+      <% if (error) { %>
+      <div class="alert alert-info mt-3 mb-0 small"><i class="bi bi-info-circle me-2"></i><%= error %></div>
+      <% } %>
+    </div>
+
+    <% if (weatherData) { %>
+    <div class="row g-4">
+      <!-- Current Weather -->
+      <div class="col-lg-5">
+        <div class="km-card weather-hero-card">
+          <div class="weather-city"><%= weatherData.city %></div>
+          <div class="weather-temp-big"><%= weatherData.temp %>°C</div>
+          <div class="weather-desc"><%= weatherData.description %></div>
+          <div class="weather-feels">Feels like <%= weatherData.feels_like %>°C</div>
+
+          <div class="weather-grid mt-4">
+            <div class="w-stat">
+              <i class="bi bi-droplet"></i>
+              <span><%= weatherData.humidity %>%</span>
+              <small>Humidity</small>
+            </div>
+            <div class="w-stat">
+              <i class="bi bi-wind"></i>
+              <span><%= weatherData.wind %> km/h</span>
+              <small>Wind</small>
+            </div>
+            <div class="w-stat">
+              <i class="bi bi-cloud-rain"></i>
+              <span><%= weatherData.rainfall %> mm</span>
+              <small>Rainfall</small>
+            </div>
+            <div class="w-stat">
+              <i class="bi bi-sun"></i>
+              <span><%= weatherData.uvi %>/10</span>
+              <small>UV Index</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advisory -->
+        <div class="km-card advisory-card mt-4">
+          <div class="card-section-header"><i class="bi bi-shield-check"></i> Farming Advisory</div>
+          <div class="suitability-badge mb-3">
+            <i class="bi bi-check-circle-fill text-success me-2"></i>
+            <%= weatherData.suitability %>
+          </div>
+          <p class="mb-0"><%= weatherData.advisory %></p>
+
+          <hr style="border-color:rgba(255,255,255,0.1)" />
+          <div class="small text-muted">
+            <strong>Quick Actions Today:</strong>
+            <ul class="mt-2 mb-0">
+              <% if (weatherData.rainfall > 5) { %>
+              <li>⛔ Avoid spraying pesticides/fertilizers</li>
+              <li>✅ Check field drainage</li>
+              <% } else if (weatherData.temp > 32) { %>
+              <li>💧 Irrigate in early morning (6–8 AM)</li>
+              <li>🌿 Apply mulch to reduce water evaporation</li>
+              <% } else { %>
+              <li>✅ Good day for fertilizer application</li>
+              <li>✅ Suitable for field scouting & pest monitoring</li>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forecast -->
+      <div class="col-lg-7">
+        <div class="km-card mb-4">
+          <div class="card-section-header"><i class="bi bi-calendar3"></i> 5-Day Forecast</div>
+          <div class="forecast-grid">
+            <% forecast.slice(0, 5).forEach(f => { %>
+            <div class="forecast-day">
+              <div class="f-date"><%= f.time %></div>
+              <div class="f-icon"><%= f.rain > 0 ? '🌧️' : f.temp > 32 ? '☀️' : '⛅' %></div>
+              <div class="f-temp"><%= f.temp %>°</div>
+              <div class="f-humidity"><i class="bi bi-droplet"></i> <%= f.humidity %>%</div>
+              <% if (f.rain > 0) { %><div class="f-rain"><i class="bi bi-cloud-rain"></i> <%= f.rain %>mm</div><% } %>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Temp & Humidity Chart -->
+        <div class="km-card mb-4">
+          <div class="card-section-header"><i class="bi bi-graph-up"></i> Temperature Trend (5 Days)</div>
+          <canvas id="weatherChart" height="160"></canvas>
+        </div>
+
+        <!-- Season Guide -->
+        <div class="km-card">
+          <div class="card-section-header"><i class="bi bi-calendar-heart"></i> Seasonal Crop Calendar</div>
+          <div class="season-table">
+            <div class="season-row"><div class="season-name kharif">🌧️ Kharif</div><div class="season-months">June – October</div><div class="season-crops">Rice, Cotton, Soybean, Maize, Groundnut</div></div>
+            <div class="season-row"><div class="season-name rabi">❄️ Rabi</div><div class="season-months">Nov – March</div><div class="season-crops">Wheat, Mustard, Chickpea, Barley</div></div>
+            <div class="season-row"><div class="season-name zaid">☀️ Zaid</div><div class="season-months">March – June</div><div class="season-crops">Watermelon, Cucumber, Maize, Mung</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const forecast = <%- JSON.stringify(forecast.slice(0,5)) %>;
+      new Chart(document.getElementById('weatherChart'), {
+        type: 'line',
+        data: {
+          labels: forecast.map(f => f.time),
+          datasets: [
+            {
+              label: 'Temperature (°C)',
+              data: forecast.map(f => f.temp),
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245,158,11,0.15)',
+              tension: 0.4,
+              fill: true,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Humidity (%)',
+              data: forecast.map(f => f.humidity),
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59,130,246,0.1)',
+              tension: 0.4,
+              fill: true,
+              yAxisID: 'y1',
+            }
+          ]
+        },
+        options: {
+          plugins: { legend: { labels: { color: '#9ca3af' } } },
+          scales: {
+            y: { ticks: { color: '#f59e0b', callback: v => v + '°' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y1: { position: 'right', ticks: { color: '#3b82f6', callback: v => v + '%' }, grid: { display: false } },
+            x: { ticks: { color: '#9ca3af' }, grid: { display: false } }
+          }
+        }
+      });
+    });
+    </script>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
